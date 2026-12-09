@@ -21,6 +21,7 @@ Core Objectives
 - Support convenient metadata editing, particularly geographic information.
 - Preserve original images and metadata wherever possible.
 - Eventually support automatic geotagging using imported GPS tracks.
+- Eventually support reusable crop aspect-ratio presets.
 
 2. Image Import and Processing
 
@@ -100,8 +101,16 @@ Required functionality:
 - Freely position the crop within the original image boundaries.
 - Display crop boundaries clearly over the image.
 - Update the image preview immediately as the crop changes.
+- Support freely adjustable dimensions and aspect ratios rather than enforcing a fixed aspect ratio by default.
 
-The crop should support freely adjustable dimensions and aspect ratios rather than enforcing a fixed aspect ratio.
+Aspect Ratio Locking
+
+- Holding "Shift" while resizing the crop area should constrain the crop to its current aspect ratio.
+- This functionality must work even when no aspect-ratio preset has been selected.
+- The aspect ratio should remain consistent throughout the resizing operation.
+- Releasing "Shift" should restore unrestricted resizing when using freeform mode.
+- Aspect-ratio locking should work when resizing from any crop handle.
+- Moving the crop area should not change its dimensions or aspect ratio.
 
 3.4 Exposure and Contrast Adjustment
 
@@ -143,7 +152,7 @@ Keyboard shortcuts should accelerate the workflow, not replace GUI functionality
 
 4. Metadata Editing
 
-Moldable should allow users to edit image metadata before exporting.
+The application should allow users to edit image metadata before exporting.
 
 4.1 Location Metadata
 
@@ -273,7 +282,7 @@ Allow users to import a GPS track/path exported from eBird, using its embedded l
 
 9.2 Automatic Photo Geotagging
 
-Moldable should compare timestamps embedded in imported photographs against timestamps recorded along the imported GPS track.
+The application should compare timestamps embedded in imported photographs against timestamps recorded along the imported GPS track.
 
 Using the timestamps, the application should:
 
@@ -327,13 +336,59 @@ Requirements:
 
 1. Import a folder of photographs.
 2. Import an eBird GPS track.
-3. Moldable extracts timestamps and coordinates from the track.
-4. Moldable compares image timestamps against track timestamps.
-5. Moldable calculates and assigns coordinates to matching photographs.
+3. The application extracts timestamps and coordinates from the track.
+4. The application compares image timestamps against track timestamps.
+5. The application calculates and assigns coordinates to matching photographs.
 6. The user reviews and optionally corrects assigned locations.
 7. Accepted photographs are exported with their updated GPS metadata.
 
-10. Core Design Principles
+10. Future Feature: Crop Aspect-Ratio Presets
+
+Allow users to select predefined aspect ratios when cropping images.
+
+10.1 Built-in Presets
+
+Include common aspect-ratio presets, such as:
+
+Ratio| Orientation
+1:1| Square
+2:3| Portrait
+3:2| Landscape
+3:4| Portrait
+4:3| Landscape
+9:16| Vertical
+16:9| Widescreen
+
+The implementation may include additional commonly used ratios.
+
+10.2 Preset Behavior
+
+- Selecting a preset should constrain the crop area to the selected aspect ratio.
+- The user should still be able to move and resize the crop freely within the selected ratio.
+- The crop should remain within the original image boundaries.
+- Switching presets should update the crop dimensions while attempting to preserve the current crop position and subject framing.
+- Provide an unrestricted or freeform option that removes preset constraints.
+
+10.3 Custom Aspect Ratios
+
+Where practical, allow users to enter their own aspect ratios.
+
+For example:
+
+- 5:4
+- 7:5
+- 5:7
+
+Custom ratios should behave identically to built-in presets.
+
+10.4 Integration with Shift Resizing
+
+- Holding "Shift" while resizing should lock the current crop aspect ratio, whether that ratio comes from a preset, a custom ratio, or unrestricted manual cropping.
+- Selecting a preset should constrain resizing even when "Shift" is not held.
+- In unrestricted mode, releasing "Shift" should allow the user to freely change the crop's aspect ratio again.
+- The interface should clearly indicate whether a preset or freeform mode is active.
+
+11. Core Design Principles
 
 1. User control: Automatic processing provides a starting point and never prevents manual adjustments.
 2. Non-destructive editing: Original files remain unchanged.
@@ -342,8 +397,9 @@ Requirements:
 5. Metadata integrity: Existing metadata is preserved wherever possible.
 6. Simplicity: Avoid unnecessary features, dependencies, and complicated configuration.
 7. Accuracy: Automatic cropping, image enhancement, and geotagging should avoid making unreliable assumptions.
+8. Extensibility: Future features should be accommodated without unnecessarily complicating the initial application.
 
-11. Implementation Flexibility
+12. Implementation Flexibility
 
 The specification describes the desired functionality, not a mandatory implementation.
 
@@ -354,6 +410,7 @@ The implementation AI/developer should be free to choose:
 - Internal data structures and project/session formats.
 - The most appropriate approach to image preview rendering.
 - GPS track parsing and interpolation libraries.
+- The implementation of aspect-ratio presets and crop constraints.
 - Additional implementation details that improve reliability and usability.
 
 Prefer simple, established solutions over reinventing existing functionality.
